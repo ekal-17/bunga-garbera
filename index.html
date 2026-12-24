@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trio Gerbera 3D - ArtInPython Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020204;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.14em;
+        }
+        .display-script {
+            font-family: 'Great Vibes', cursive;
+            letter-spacing: 0.03em;
+        }
+        .editorial-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            letter-spacing: 0.06em;
+        }
+        .glass-panel {
+            background: rgba(10, 10, 14, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.8);
+        }
+        .flower-banner {
+            background: linear-gradient(95deg, #ffe9b8 0%, #ff8fb8 42%, #ffd479 75%, #fff2d6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter:
+                drop-shadow(0 0 14px rgba(255, 110, 170, 0.55))
+                drop-shadow(0 0 32px rgba(255, 200, 110, 0.28))
+                drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
+            animation: bannerFloat 4.2s ease-in-out infinite;
+        }
+        .banner-char {
+        .flower-banner-wrap {
+            perspective: 900px;
+            animation: bannerFloat 4.8s ease-in-out infinite;
+            will-change: transform;
+        }
+        .flower-banner {
+            background: linear-gradient(
+                105deg,
+                #ffe9b8 0%,
+                #ff8fb8 28%,
+                #fff7e0 48%,
+                #ffd479 72%,
+                #ff9bc2 90%,
+                #fff2d6 100%
+            );
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transform-style: preserve-3d;
+            filter:
+                drop-shadow(0 0 14px rgba(255, 110, 170, 0.55))
+                drop-shadow(0 0 32px rgba(255, 200, 110, 0.28))
+                drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
+            animation: bannerShimmer 7.5s ease-in-out infinite;
+        }
+        @keyframes bannerFloat {
+            0%, 100% { transform: translate3d(0, 0px, 0) rotateX(0deg) scale(1); }
+            50% { transform: translate3d(0, -7px, 0) rotateX(3.5deg) scale(1.015); }
+        }
+        @keyframes bannerShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .banner-letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translate3d(0, 26px, -48px) rotateX(-58deg) rotateY(-12deg) scale(0.84);
+            filter: blur(10px) brightness(1.45);
+            transform-origin: 50% 85%;
+            transition:
+                opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.92s cubic-bezier(0.19, 1.18, 0.26, 1),
+                filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity, filter;
+        }
+        .banner-letter.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+            filter: blur(0px) brightness(1);
+        }
+        .banner-letter.is-settled {
+            transform: translate3d(0, var(--wave-y, 0px), 0) rotate(var(--wave-rot, 0deg)) scale(var(--wave-scale, 1));
+            transition: filter 0.35s ease;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.16);
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ff6b8b;
+            border: 2px solid #fff5f8;
+            box-shadow: 0 0 10px rgba(255, 107, 139, 0.8);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-[#020204] text-slate-50">
+
+    <!-- Kanvas Utama -->
+    <canvas id="scene"></canvas>
+
+    <!-- Banner Tulisan Estetik di Atas Bunga -->
+    <div class="pointer-events-none fixed top-5 sm:top-7 inset-x-0 z-10 flex flex-col items-center px-4 text-center">
+        <div class="flower-banner-wrap">
+            <h1 id="flowerBanner" class="flower-banner display-script text-3xl sm:text-5xl md:text-6xl leading-tight select-none" aria-label="Hello Mei Mei, this is for you">
+                Hello Mei Mei, this is for you
+            </h1>
+        </div>
+        <div id="titleAuraBar" class="mt-1.5 h-[1.5px] w-36 sm:w-56 rounded-full bg-gradient-to-r from-transparent via-pink-300/80 to-transparent transition-transform duration-150"></div>
+    </div>
+
+    <!-- Panel Kontrol -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex flex-col items-end gap-2">
+        <div id="controlPanel" class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 w-[calc(100vw-2rem)] max-w-[275px] transition-all duration-300 origin-bottom-right">
+            <button id="btnReplay" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-medium bg-pink-500/20 hover:bg-pink-500/30 text-pink-100 border border-pink-400/35 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <span>↻</span>
+                <span>Putar Ulang Mekar</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btnGlow" type="button" class="py-2 px-2.5 rounded-xl text-[11px] font-medium bg-amber-500/20 text-amber-100 border border-amber-400/35 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <span id="glowDot" class="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+                    <span>Sparks</span>
+                </button>
+                <button id="btnAutoCam" type="button" class="py-2 px-2.5 rounded-xl text-[11px] font-medium bg-emerald-500/20 text-emerald-100 border border-emerald-400/35 active:scale-95 transition flex items-center justify-center gap-1.5">
+                    <span id="camDot" class="w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]"></span>
+                    <span>Auto Kamera</span>
+                </button>
+            </div>
+
+            <div class="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-white/70 font-medium">Kecepatan</span>
+                    <span id="speedVal" class="mono text-pink-300 font-medium">1.0x</span>
+                </div>
+                <input id="speedSlider" type="range" min="0.25" max="2.5" step="0.05" value="1.0">
+            </div>
+        </div>
+
+        <button id="btnToggleUI" type="button" class="glass-panel px-3.5 py-2 rounded-full text-xs font-medium text-white/85 hover:text-white hover:bg-white/15 active:scale-95 transition flex items-center gap-1.5">
+            <span id="toggleIcon">▾</span>
+            <span id="toggleText">Sembunyikan</span>
+        </button>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. INISIALISASI KANVAS (DPR dibatasi 1.25 agar ringan 60 FPS)
+            // =========================================================================
+            const canvas = document.getElementById('scene');
+            const ctx = canvas.getContext('2d', { alpha: false });
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const smoothstep = (e0, e1, x) => {
+                const t = clamp((x - e0) / (e1 - e0), 0, 1);
+                return t * t * (3 - 2 * t);
+            };
+            const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+            const GOLDEN_ANGLE = 137.50776405 * (Math.PI / 180);
+
+            function mulberry32(seed) {
+                return function () {
+                    let t = (seed += 0x6D2B79F5);
+                    t = Math.imul(t ^ (t >>> 15), t | 1);
+                    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+            const rand = mulberry32(20261224);
+
+            // =========================================================================
+            // 2. PALET WARNA 3 GERBERA
+            // =========================================================================
+            const PALETTES = {
+                coral: {
+                    inner: [255, 224, 125],
+                    mid: [255, 92, 82],
+                    rim: [255, 210, 198],
+                    disc: [255, 198, 92],
+                    core: [145, 78, 32],
+                    aura: 'rgba(255, 95, 85, '
+                },
+                yellow: {
+                    inner: [255, 252, 200],
+                    mid: [255, 196, 38],
+                    rim: [255, 246, 178],
+                    disc: [255, 220, 88],
+                    core: [152, 92, 20],
+                    aura: 'rgba(255, 195, 45, '
+                },
+                pink: {
+                    inner: [255, 214, 242],
+                    mid: [255, 64, 162],
+                    rim: [255, 232, 250],
+                    disc: [255, 195, 130],
+                    core: [140, 42, 96],
+                    aura: 'rgba(255, 72, 170, '
+                }
+            };
+
+            // =========================================================================
+            // 3. PEMBANGKIT PARTIKEL 3D GERBERA
+            // =========================================================================
+            function createParticleGerbera(cfg) {
+                const pal = PALETTES[cfg.paletteKey];
+                const particles = [];
+                const petals = [];
+                const stemNodes = [];
+                const leaves = [];
+
+                const layers = [
+                    { count: 26, baseR: 0.21, len: 0.80, width: 0.145, tiltClosed: 0.14, tiltOpen: 1.46, brightness: 0.78 },
+                    { count: 24, baseR: 0.19, len: 0.74, width: 0.135, tiltClosed: 0.12, tiltOpen: 1.35, brightness: 0.88 },
+                    { count: 22, baseR: 0.17, len: 0.66, width: 0.122, tiltClosed: 0.10, tiltOpen: 1.20, brightness: 0.95 },
+                    { count: 18, baseR: 0.15, len: 0.50, width: 0.100, tiltClosed: 0.08, tiltOpen: 0.96, brightness: 1.0 }
+                ];
+
+                layers.forEach((ly, lIdx) => {
+                    for (let i = 0; i < ly.count; i++) {
+                        petals.push({
+                            phi: (i / ly.count) * Math.PI * 2 + lIdx * 0.22 + (rand() - 0.5) * 0.04,
+                            baseR: ly.baseR,
+                            len: ly.len * (0.94 + rand() * 0.12),
+                            width: ly.width * (0.92 + rand() * 0.16),
+                            tiltClosed: ly.tiltClosed,
+                            tiltOpen: ly.tiltOpen + (rand() - 0.5) * 0.07,
+                            curl: 0.10 + rand() * 0.09,
+                            phase: rand() * Math.PI * 2,
+                            brightness: ly.brightness
+                        });
+                    }
+                });
+
+                // Cakram tengah Phyllotaxis (Golden Angle 137.508°)
+                const discCount = 260;
+                const discMaxR = 0.215;
+                for (let i = 0; i < discCount; i++) {
+                    const norm = Math.sqrt((i + 0.5) / discCount);
+                    const rad = norm * discMaxR;
+                    const theta = i * GOLDEN_ANGLE;
+                    const z = 0.030 - Math.pow(norm - 0.5, 2) * 0.05;
+                    const r = Math.round(lerp(pal.core[0], pal.disc[0], norm));
+                    const g = Math.round(lerp(pal.core[1], pal.disc[1], norm));
+                    const b = Math.round(lerp(pal.core[2], pal.disc[2], norm));
+                    particles.push({
+                        x: Math.cos(theta) * rad,
+                        y: Math.sin(theta) * rad,
+                        z,
+                        rgb: `${r},${g},${b}`,
+                        alpha: 0.60 + norm * 0.36,
+                        size: lerp(1.5, 2.5, norm)
+                    });
+                }
+
+                // Tangkai organik melengkung
+                const stemSteps = 32;
+                for (let i = 0; i <= stemSteps; i++) {
+                    const t = i / stemSteps;
+                    stemNodes.push({
+                        x: lerp(cfg.baseX, cfg.headX, Math.pow(t, 0.92)) + Math.sin(t * Math.PI) * cfg.curveX,
+                        y: lerp(cfg.baseY, cfg.headY, t),
+                        z: lerp(cfg.baseZ, cfg.headZ, t) + Math.sin(t * Math.PI) * cfg.curveZ,
+                        t
+                    });
+                }
+
+                if (cfg.leaves) {
+                    cfg.leaves.forEach((lf) => {
+                        leaves.push({ ...lf, phase: rand() * Math.PI * 2 });
+                    });
+                }
+
+                return { ...cfg, pal, particles, petals, stemNodes, leaves };
+            }
+
+            const flowers = [
+                createParticleGerbera({
+                    paletteKey: 'coral',
+                    baseX: 0.0,   baseY: -1.18, baseZ: -0.06,
+                    headX: 0.0,   headY: 0.58,  headZ: 0.10,
+                    curveX: 0.04, curveZ: 0.08,
+                    scale: 0.84,
+                    yaw: 0.0, pitch: -0.18, roll: 0.0,
+                    stemStart: 0.0, stemDur: 1.5,
+                    bloomDelay: 1.5, bloomDur: 2.2,
+                    phase: 0.0,
+                    leaves: [
+                        { t: 0.24, side: -1, len: 0.68, width: 0.24, yaw: -0.35, pitch: 0.36 },
+                        { t: 0.44, side: 1,  len: 0.60, width: 0.22, yaw: 0.28,  pitch: 0.42 }
+                    ]
+                }),
+                createParticleGerbera({
+                    paletteKey: 'yellow',
+                    baseX: -0.14, baseY: -1.18, baseZ: -0.10,
+                    headX: -0.84, headY: 0.18,  headZ: 0.20,
+                    curveX: -0.12, curveZ: 0.08,
+                    scale: 0.72,
+                    yaw: -0.28, pitch: -0.14, roll: 0.20,
+                    stemStart: 0.45, stemDur: 1.5,
+                    bloomDelay: 1.95, bloomDur: 2.2,
+                    phase: 1.3,
+                    leaves: [
+                        { t: 0.28, side: -1, len: 0.58, width: 0.21, yaw: -0.45, pitch: 0.34 },
+                        { t: 0.54, side: 1,  len: 0.48, width: 0.18, yaw: 0.32,  pitch: 0.44 }
+                    ]
+                }),
+                createParticleGerbera({
+                    paletteKey: 'pink',
+                    baseX: 0.14,  baseY: -1.18, baseZ: -0.10,
+                    headX: 0.84,  headY: 0.24,  headZ: -0.12,
+                    curveX: 0.12, curveZ: -0.08,
+                    scale: 0.74,
+                    yaw: 0.28, pitch: -0.16, roll: -0.20,
+                    stemStart: 0.9, stemDur: 1.5,
+                    bloomDelay: 2.4, bloomDur: 2.2,
+                    phase: 2.6,
+                    leaves: [
+                        { t: 0.26, side: 1,  len: 0.60, width: 0.21, yaw: 0.42,  pitch: 0.36 },
+                        { t: 0.52, side: -1, len: 0.48, width: 0.18, yaw: -0.30, pitch: 0.44 }
+                    ]
+                })
+            ];
+
+            // Partikel sparks bercahaya
+            const sparks = Array.from({ length: 65 }, () => {
+                const ang = rand() * Math.PI * 2;
+                const rad = 0.35 + rand() * 2.1;
+                const r = rand();
+                const col = r < 0.38 ? '255,214,118' : r < 0.7 ? '255,118,128' : '255,148,224';
+                return {
+                    x: Math.cos(ang) * rad,
+                    y: -1.9 + rand() * 3.8,
+                    z: Math.sin(ang) * rad,
+                    speedY: 0.10 + rand() * 0.20,
+                    drift: rand() * Math.PI * 2,
+                    size: 1.2 + rand() * 2.1,
+                    alpha: 0.32 + rand() * 0.58,
+                    rgb: col
+                };
+            });
+
+            // 2 Kupu-kupu realistis (Monarch oranye & Morpho biru)
+            const butterflies = [
+                {
+                    radiusX: 1.28,
+                    radiusZ: 0.78,
+                    baseY: 0.58,
+                    speed: 0.55,
+                    phase: 0.4,
+                    flapSpeed: 8.8,
+                    scale: 0.165,
+                    bodyColor: '#1a1412',
+                    wingInner: '#ff9d2e',
+                    wingMid: '#e85d04',
+                    wingBorder: '#16110e',
+                    spotColor: 'rgba(255, 248, 232, 0.9)'
+                },
+                {
+                    radiusX: 1.05,
+                    radiusZ: 0.92,
+                    baseY: 0.28,
+                    speed: -0.44,
+                    phase: 3.1,
+                    flapSpeed: 8.0,
+                    scale: 0.145,
+                    bodyColor: '#121820',
+                    wingInner: '#38bdf8',
+                    wingMid: '#0369a1',
+                    wingBorder: '#0d1520',
+                    spotColor: 'rgba(232, 248, 255, 0.88)'
+                },
+                {
+                    radiusX: 1.42,
+                    radiusZ: 0.64,
+                    baseY: 0.82,
+                    speed: 0.36,
+                    phase: 5.0,
+                    flapSpeed: 9.4,
+                    scale: 0.135,
+                    bodyColor: '#1a1710',
+                    wingInner: '#fde047',
+                    wingMid: '#eab308',
+                    wingBorder: '#1f1a0c',
+                    spotColor: 'rgba(255, 253, 230, 0.92)'
+                }
+            ];
+
+            // =========================================================================
+            // 4. STATUS ANIMASI & KAMERA INTERAKTIF
+            // =========================================================================
+            let elapsedTime = 0.0;
+            let animSpeed = 1.0;
+            let showSparks = true;
+            let autoCam = true;
+            let lastNow = performance.now();
+
+            let camYaw = 0.10;
+            let camPitch = 0.14;
+            let camZoom = 1.0;
+
+            let isDragging = false;
+            let lastX = 0, lastY = 0;
+            let pinchDist = null, pinchZoom = 1.0;
+
+            canvas.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                canvas.setPointerCapture(e.pointerId);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                camYaw += (e.clientX - lastX) * 0.0065;
+                camPitch = clamp(camPitch + (e.clientY - lastY) * 0.0055, -0.75, 0.95);
+                lastX = e.clientX;
+                lastY = e.clientY;
+            });
+            const endDrag = () => { isDragging = false; };
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camZoom = clamp(camZoom - e.deltaY * 0.0009, 0.55, 2.2);
+            }, { passive: false });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    pinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchZoom = camZoom;
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && pinchDist) {
+                    const d = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    camZoom = clamp(pinchZoom * (d / pinchDist), 0.55, 2.2);
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchend', () => { pinchDist = null; });
+
+            function localToWorld(lx, ly, lz, fl, headPos, swayRoll) {
+                const s = fl.scale;
+                let x = lx * s, y = ly * s, z = lz * s;
+                const rz = fl.roll + swayRoll;
+                const cz = Math.cos(rz), sz = Math.sin(rz);
+                let x1 = x * cz - y * sz, y1 = x * sz + y * cz, z1 = z;
+                const cx = Math.cos(fl.pitch), sx = Math.sin(fl.pitch);
+                let y2 = y1 * cx - z1 * sx, z2 = y1 * sx + z1 * cx, x2 = x1;
+                const cy = Math.cos(fl.yaw), sy = Math.sin(fl.yaw);
+                let x3 = x2 * cy + z2 * sy, z3 = -x2 * sy + z2 * cy, y3 = y2;
+                return { x: headPos.x + x3, y: headPos.y + y3, z: headPos.z + z3 };
+            }
+
+            function project(x, y, z, cosY, sinY, cosP, sinP, fov, cx, cy) {
+                const x1 = x * cosY + z * sinY;
+                const z1 = -x * sinY + z * cosY;
+                const y2 = y * cosP - z1 * sinP;
+                const z2 = y * sinP + z1 * cosP;
+                const depth = 5.0 - z2;
+                if (depth < 0.4) return null;
+                const scale = fov / depth;
+                return { sx: cx + x1 * scale, sy: cy - y2 * scale, scale };
+            }
+
+            // =========================================================================
+            // 5. LOOP RENDER UTAMA
+            // =========================================================================
+            function render(now) {
+                const rawDt = Math.min((now - lastNow) / 1000, 0.05);
+                lastNow = now;
+                const dt = rawDt * animSpeed;
+                elapsedTime += dt;
+
+                let activeYaw = camYaw;
+                let activePitch = camPitch;
+                if (autoCam && !isDragging) {
+                    activeYaw += Math.sin(elapsedTime * 0.16) * 0.22;
+                    activePitch += Math.cos(elapsedTime * 0.12) * 0.05;
+                }
+
+                const cx = width * 0.5;
+                const cy = height * 0.53;
+                const minDim = Math.min(width, height);
+                const fov = minDim * 1.24 * camZoom;
+
+                const cosY = Math.cos(activeYaw);
+                const sinY = Math.sin(activeYaw);
+                const cosP = Math.cos(activePitch);
+                const sinP = Math.sin(activePitch);
+
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = '#020204';
+                ctx.fillRect(0, 0, width, height);
+
+                const globalPulse = 0.90 + 0.10 * Math.sin(elapsedTime * 1.15);
+
+                // Animasi masuk tulisan banner (fokus/unblur + naik organik + sinkron replay)
+                const flowerBanner = document.getElementById('flowerBanner');
+                const titleAuraBar = document.getElementById('titleAuraBar');
+                const bannerIntro = easeOutCubic(clamp((elapsedTime - 0.15) / 1.1, 0, 1));
+                if (flowerBanner) {
+                    flowerBanner.style.opacity = Math.max(bannerIntro, 0.18).toFixed(3);
+                }
+                // Sinkronkan denyut & partikel aura tulisan dengan animasi bunga
+                if (titleAuraBar) {
+                    const barProgress = easeOutCubic(clamp((elapsedTime - 0.15) / 1.35, 0, 1));
+                    titleAuraBar.style.opacity = (barProgress * (0.45 + 0.45 * globalPulse)).toFixed(2);
+                    titleAuraBar.style.transform = `scaleX(${(barProgress * (0.88 + 0.16 * globalPulse)).toFixed(3)})`;
+                }
+                updateBannerLetters(elapsedTime);
+
+                for (let f = 0; f < flowers.length; f++) {
+                    const fl = flowers[f];
+                    const stemRaw = clamp((elapsedTime - fl.stemStart) / fl.stemDur, 0, 1);
+                    const stemGrow = smoothstep(0, 1, stemRaw);
+                    if (stemGrow <= 0.005) continue;
+
+                    const bloom = smoothstep(fl.bloomDelay, fl.bloomDelay + fl.bloomDur, elapsedTime);
+                    const swayRoll = Math.sin(elapsedTime * 0.72 + fl.phase) * 0.036 + Math.sin(elapsedTime * 1.48 + fl.phase * 1.3) * 0.012;
+                    const breath = 1.0 + 0.042 * Math.sin(elapsedTime * 1.15 + fl.phase) + 0.012 * Math.cos(elapsedTime * 2.3 + fl.phase);
+
+                    // Angin organik berlapis: hembusan utama + turbulensi halus
+                    const gust = 0.65 + 0.35 * Math.sin(elapsedTime * 0.27 + fl.phase * 0.5);
+                    const breezeX = (Math.sin(elapsedTime * 0.62 + fl.phase) * 0.078 + Math.sin(elapsedTime * 1.35 + fl.phase * 0.7) * 0.022) * gust;
+                    const breezeZ = (Math.cos(elapsedTime * 0.50 + fl.phase) * 0.048 + Math.sin(elapsedTime * 1.12 + fl.phase) * 0.014) * gust;
+
+                    const headIdx = Math.min(fl.stemNodes.length - 1, Math.floor(stemGrow * (fl.stemNodes.length - 1)));
+                    const bHead = fl.stemNodes[headIdx];
+                    const hSway = Math.pow(bHead.t, 1.6);
+                    const headPos = {
+                        x: bHead.x + breezeX * hSway,
+                        y: bHead.y - Math.abs(breezeX) * 0.04 * hSway,
+                        z: bHead.z + breezeZ * hSway
+                    };
+
+                    // 1. Tangkai serasi dengan daun + heliks aura 3D memutari luar tangkai
+                    const stemPts2D = [];
+                    for (let i = 0; i < fl.stemNodes.length; i++) {
+                        const sn = fl.stemNodes[i];
+                        if (sn.t > stemGrow) break;
+                        const sf = Math.pow(sn.t, 1.6);
+                        const pr = project(
+                            sn.x + breezeX * sf,
+                            sn.y - Math.abs(breezeX) * 0.04 * sf,
+                            sn.z + breezeZ * sf,
+                            cosY, sinY, cosP, sinP, fov, cx, cy
+                        );
+                        if (pr) stemPts2D.push({ ...pr, t: sn.t });
+                    }
+                    if (stemPts2D.length > 1) {
+                        const pBase = stemPts2D[0];
+                        const pTip = stemPts2D[stemPts2D.length - 1];
+
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.globalCompositeOperation = 'source-over';
+                        const stemGrad = ctx.createLinearGradient(pBase.sx, pBase.sy, pTip.sx, pTip.sy);
+                        stemGrad.addColorStop(0, 'rgba(18, 72, 42, 0.85)');
+                        stemGrad.addColorStop(0.55, 'rgba(34, 134, 74, 0.72)');
+                        stemGrad.addColorStop(1, 'rgba(88, 224, 136, 0.62)');
+
+                        for (let i = 0; i < stemPts2D.length - 1; i++) {
+                            const a = stemPts2D[i];
+                            const b = stemPts2D[i + 1];
+                            const w = clamp(lerp(0.052, 0.032, a.t) * fl.scale * a.scale, 2.0, 9.5);
+                            ctx.strokeStyle = stemGrad;
+                            ctx.lineWidth = w;
+                            ctx.beginPath();
+                            ctx.moveTo(a.sx, a.sy);
+                            ctx.lineTo(b.sx, b.sy);
+                            ctx.stroke();
+                        }
+
+                        ctx.globalCompositeOperation = 'lighter';
+                        ctx.beginPath();
+                        ctx.moveTo(stemPts2D[0].sx, stemPts2D[0].sy);
+                        for (let i = 1; i < stemPts2D.length; i++) ctx.lineTo(stemPts2D[i].sx, stemPts2D[i].sy);
+                        ctx.strokeStyle = `rgba(116, 255, 168, ${(0.38 * globalPulse).toFixed(2)})`;
+                        ctx.lineWidth = clamp(1.8 * (pBase.scale / 210), 1.2, 3.0);
+                        ctx.stroke();
+
+                        const swirlRadius = 0.092 * fl.scale;
+                        const turns = 2.8;
+                        for (let sw = 0; sw < 2; sw++) {
+                            const phaseOff = sw * Math.PI + elapsedTime * 2.15 + fl.phase;
+                            const isGreen = sw === 0;
+                            const auraColor = isGreen ? '148, 255, 190' : fl.pal.mid.join(',');
+                            const coreColor = isGreen ? '224, 255, 236' : fl.pal.rim.join(',');
+
+                            let prevSwirl = null;
+                            for (let i = 0; i < fl.stemNodes.length; i++) {
+                                const sn = fl.stemNodes[i];
+                                if (sn.t > stemGrow) break;
+                                const sf = Math.pow(sn.t, 1.6);
+                                const ang = sn.t * Math.PI * 2 * turns - phaseOff;
+                                const radEnv = 0.72 + 0.34 * Math.sin(sn.t * Math.PI);
+                                const ox = Math.cos(ang) * swirlRadius * radEnv;
+                                const oz = Math.sin(ang) * swirlRadius * radEnv;
+                                const depthFactor = 0.5 + 0.5 * Math.sin(ang);
+                                const pr = project(
+                                    sn.x + breezeX * sf + ox,
+                                    sn.y - Math.abs(breezeX) * 0.04 * sf,
+                                    sn.z + breezeZ * sf + oz,
+                                    cosY, sinY, cosP, sinP, fov, cx, cy
+                                );
+                                if (!pr) {
+                                    prevSwirl = null;
+                                    continue;
+                                }
+                                if (prevSwirl) {
+                                    const endFade = Math.sin(sn.t * Math.PI);
+                                    const flowWave = Math.pow(0.5 + 0.5 * Math.sin(sn.t * 11.0 - elapsedTime * 4.8 + sw * 2.3), 1.4);
+                                    const visAlpha = (0.20 + 0.80 * depthFactor) * (0.45 + 0.55 * flowWave) * (0.35 + 0.65 * endFade) * globalPulse;
+                                    const wScale = (0.65 + 0.75 * depthFactor) * (0.55 + 0.45 * endFade) * (pr.scale / 210);
+
+                                    ctx.beginPath();
+                                    ctx.moveTo(prevSwirl.sx, prevSwirl.sy);
+                                    ctx.lineTo(pr.sx, pr.sy);
+                                    ctx.strokeStyle = `rgba(${auraColor}, ${(0.24 * visAlpha).toFixed(2)})`;
+                                    ctx.lineWidth = clamp(6.8 * wScale, 1.8, 11.5);
+                                    ctx.stroke();
+
+                                    ctx.strokeStyle = `rgba(${coreColor}, ${(0.64 * visAlpha).toFixed(2)})`;
+                                    ctx.lineWidth = clamp(1.9 * wScale, 0.7, 3.2);
+                                    ctx.stroke();
+                                }
+                                prevSwirl = pr;
+                            }
+                        }
+                    }
+
+                    // 2. Daun neon halus
+                    ctx.save();
+                    for (let li = 0; li < fl.leaves.length; li++) {
+                        const lf = fl.leaves[li];
+                        const lGrow = smoothstep(lf.t, Math.min(1, lf.t + 0.25), stemGrow);
+                        if (lGrow <= 0.02) continue;
+
+                        const sIdx = Math.min(fl.stemNodes.length - 1, Math.floor(lf.t * (fl.stemNodes.length - 1)));
+                        const rawB = fl.stemNodes[sIdx];
+                        const lsf = Math.pow(rawB.t, 1.6);
+                        const bx = rawB.x + breezeX * lsf;
+                        const by = rawB.y - Math.abs(breezeX) * 0.04 * lsf;
+                        const bz = rawB.z + breezeZ * lsf;
+                        const lSway = Math.sin(elapsedTime * 0.90 + lf.phase) * 0.045;
+                        const lLen = lf.len * lGrow * fl.scale;
+                        const dx = lf.side * Math.cos(lf.yaw);
+                        const dz = Math.sin(lf.yaw);
+                        const dy = lf.pitch + lSway;
+                        const dLen = Math.hypot(dx, dy, dz) || 1;
+                        const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
+                        const px = -uz, pz = ux;
+
+                        const segs = 14;
+                        const leftPts = [], rightPts = [], midPts = [];
+                        for (let s = 0; s <= segs; s++) {
+                            const u = s / segs;
+                            const env = Math.sin(Math.pow(u, 0.72) * Math.PI);
+                            const wave = 1 + 0.14 * Math.sin(u * Math.PI * 3.8);
+                            const hw = lf.width * env * wave * lGrow * fl.scale;
+                            const cx3 = bx + ux * lLen * u;
+                            const cy3 = by + uy * lLen * u - Math.pow(u, 1.7) * lLen * 0.24 * lGrow;
+                            const cz3 = bz + uz * lLen * u;
+                            const pMid = project(cx3, cy3, cz3, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            const pLeft = project(cx3 - px * hw, cy3, cz3 - pz * hw, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            const pRight = project(cx3 + px * hw, cy3, cz3 + pz * hw, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            if (pMid && pLeft && pRight) {
+                                midPts.push(pMid);
+                                leftPts.push(pLeft);
+                                rightPts.push(pRight);
+                            }
+                        }
+
+                        if (midPts.length > 2) {
+                            const pBase = midPts[0];
+                            const pTip = midPts[midPts.length - 1];
+
+                            ctx.globalCompositeOperation = 'source-over';
+                            ctx.beginPath();
+                            ctx.moveTo(leftPts[0].sx, leftPts[0].sy);
+                            for (let s = 1; s < leftPts.length; s++) ctx.lineTo(leftPts[s].sx, leftPts[s].sy);
+                            for (let s = rightPts.length - 1; s >= 0; s--) ctx.lineTo(rightPts[s].sx, rightPts[s].sy);
+                            ctx.closePath();
+
+                            const lg = ctx.createLinearGradient(pBase.sx, pBase.sy, pTip.sx, pTip.sy);
+                            lg.addColorStop(0, 'rgba(14, 62, 36, 0.72)');
+                            lg.addColorStop(0.5, 'rgba(28, 128, 68, 0.56)');
+                            lg.addColorStop(1, 'rgba(72, 214, 128, 0.42)');
+                            ctx.fillStyle = lg;
+                            ctx.fill();
+
+                            ctx.globalCompositeOperation = 'lighter';
+                            ctx.strokeStyle = `rgba(116, 255, 168, ${(0.52 * globalPulse).toFixed(2)})`;
+                            ctx.lineWidth = clamp(1.3 * (pBase.scale / 210), 0.9, 2.2);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(midPts[0].sx, midPts[0].sy);
+                            for (let s = 1; s < midPts.length; s++) ctx.lineTo(midPts[s].sx, midPts[s].sy);
+                            ctx.strokeStyle = `rgba(168, 255, 198, ${(0.62 * globalPulse).toFixed(2)})`;
+                            ctx.lineWidth = clamp(1.1 * (pBase.scale / 210), 0.7, 1.9);
+                            ctx.stroke();
+                        }
+                    }
+                    ctx.restore();
+
+                    // 3. Kelopak bunga neon halus + kilau ujung atas
+                    const flScaled = { ...fl, scale: fl.scale * breath };
+                    const pInner = fl.pal.inner;
+                    const pMid = fl.pal.mid;
+                    const pRim = fl.pal.rim;
+
+                    // Aura melingkar lembut di belakang kepala bunga (bernapas mengikuti warna bunga)
+                    if (bloom > 0.02) {
+                        const prHead = project(headPos.x, headPos.y, headPos.z, cosY, sinY, cosP, sinP, fov, cx, cy);
+                        if (prHead) {
+                            const auraPulse = 0.86 + 0.14 * Math.sin(elapsedTime * 1.4 + fl.phase);
+                            const auraRad = clamp(1.02 * flScaled.scale * prHead.scale * bloom * auraPulse, 20, 280);
+                            ctx.globalCompositeOperation = 'lighter';
+
+                            const ag = ctx.createRadialGradient(prHead.sx, prHead.sy, auraRad * 0.1, prHead.sx, prHead.sy, auraRad);
+                            ag.addColorStop(0, `${fl.pal.aura}${(0.16 * bloom * auraPulse).toFixed(3)})`);
+                            ag.addColorStop(0.55, `${fl.pal.aura}${(0.06 * bloom * auraPulse).toFixed(3)})`);
+                            ag.addColorStop(1, `${fl.pal.aura}0)`);
+                            ctx.fillStyle = ag;
+                            ctx.beginPath();
+                            ctx.arc(prHead.sx, prHead.sy, auraRad, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+
+                    for (let i = 0; i < fl.petals.length; i++) {
+                        const pt = fl.petals[i];
+                        const waveDelay = Math.sin(pt.phi * 2 + pt.phase) * 0.08 + 0.08;
+                        const pBloom = easeOutCubic(clamp(bloom * 1.18 - waveDelay, 0, 1));
+                        if (pBloom <= 0.02) continue;
+
+                        const sway = Math.sin(elapsedTime * 1.08 + pt.phase + pt.phi * 0.6) * 0.030;
+                        const tilt = lerp(pt.tiltClosed, pt.tiltOpen, pBloom) + sway;
+                        const cp = Math.cos(pt.phi), sp = Math.sin(pt.phi);
+
+                        const segs = 7;
+                        const leftPts = [], rightPts = [], midPts = [];
+                        for (let s = 0; s <= segs; s++) {
+                            const u = s / segs;
+                            const env = Math.sin(Math.pow(u, 0.74) * Math.PI);
+                            const tipPinch = u > 0.86 ? 1 - smoothstep(0.86, 1.0, u) * 0.32 : 1;
+                            const hw = pt.width * (0.24 + 0.88 * env) * tipPinch * (0.45 + 0.55 * pBloom);
+                            const rad = pt.baseR + Math.sin(tilt) * pt.len * u * (0.28 + 0.72 * pBloom);
+                            const fz = Math.cos(tilt) * pt.len * u - Math.pow(u, 2.1) * pt.curl * pBloom;
+
+                            const wM = localToWorld(cp * rad, sp * rad, fz, flScaled, headPos, swayRoll);
+                            const wL = localToWorld(cp * rad + sp * hw, sp * rad - cp * hw, fz, flScaled, headPos, swayRoll);
+                            const wR = localToWorld(cp * rad - sp * hw, sp * rad + cp * hw, fz, flScaled, headPos, swayRoll);
+
+                            const prM = project(wM.x, wM.y, wM.z, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            const prL = project(wL.x, wL.y, wL.z, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            const prR = project(wR.x, wR.y, wR.z, cosY, sinY, cosP, sinP, fov, cx, cy);
+                            if (prM && prL && prR) {
+                                midPts.push(prM);
+                                leftPts.push(prL);
+                                rightPts.push(prR);
+                            }
+                        }
+
+                        if (midPts.length > 2) {
+                            const pBase = midPts[0];
+                            const pTip = midPts[midPts.length - 1];
+                            const alphaMul = pBloom * pt.brightness * globalPulse;
+
+                            ctx.globalCompositeOperation = 'source-over';
+                            ctx.beginPath();
+                            ctx.moveTo(leftPts[0].sx, leftPts[0].sy);
+                            for (let s = 1; s < leftPts.length; s++) ctx.lineTo(leftPts[s].sx, leftPts[s].sy);
+                            for (let s = rightPts.length - 1; s >= 0; s--) ctx.lineTo(rightPts[s].sx, rightPts[s].sy);
+                            ctx.closePath();
+
+                            const pg = ctx.createLinearGradient(pBase.sx, pBase.sy, pTip.sx, pTip.sy);
+                            pg.addColorStop(0, `rgba(${pInner[0]},${pInner[1]},${pInner[2]},${(0.32 * alphaMul).toFixed(2)})`);
+                            pg.addColorStop(0.45, `rgba(${pMid[0]},${pMid[1]},${pMid[2]},${(0.46 * alphaMul).toFixed(2)})`);
+                            pg.addColorStop(1, `rgba(${pRim[0]},${pRim[1]},${pRim[2]},${(0.28 * alphaMul).toFixed(2)})`);
+                            ctx.fillStyle = pg;
+                            ctx.fill();
+
+                            ctx.globalCompositeOperation = 'lighter';
+                            const petalAuraWave = 0.72 + 0.28 * Math.sin(elapsedTime * 2.4 - pt.phi * 3.0 + fl.phase);
+                            ctx.strokeStyle = `rgba(${pRim[0]},${pRim[1]},${pRim[2]},${(0.36 * alphaMul * petalAuraWave).toFixed(2)})`;
+                            ctx.lineWidth = clamp(1.05 * (pBase.scale / 210), 0.65, 1.7);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(midPts[0].sx, midPts[0].sy);
+                            for (let s = 1; s < midPts.length; s++) ctx.lineTo(midPts[s].sx, midPts[s].sy);
+                            ctx.strokeStyle = `rgba(${pRim[0]},${pRim[1]},${pRim[2]},${(0.45 * alphaMul * petalAuraWave).toFixed(2)})`;
+                            ctx.lineWidth = clamp(0.95 * (pBase.scale / 210), 0.55, 1.5);
+                            ctx.stroke();
+
+                            // Kilau lembut di ujung kelopak (lebih kuat di sisi atas bunga)
+                            const dyTip = pTip.sy - pBase.sy;
+                            const topBoost = 0.35 + 0.65 * smoothstep(35, -25, dyTip);
+                            const shimmerWave = Math.pow(0.5 + 0.5 * Math.sin(pt.phi * 2.0 - elapsedTime * 2.1 + fl.phase * 1.4), 1.8);
+                            const tipGlowAlpha = (0.14 + 0.52 * shimmerWave) * alphaMul * topBoost;
+
+                            if (tipGlowAlpha > 0.04) {
+                                const tipStart = Math.max(0, midPts.length - 4);
+                                ctx.beginPath();
+                                ctx.moveTo(leftPts[tipStart].sx, leftPts[tipStart].sy);
+                                for (let s = tipStart + 1; s < leftPts.length; s++) ctx.lineTo(leftPts[s].sx, leftPts[s].sy);
+                                for (let s = rightPts.length - 1; s >= tipStart; s--) ctx.lineTo(rightPts[s].sx, rightPts[s].sy);
+                                ctx.closePath();
+
+                                const tg = ctx.createLinearGradient(midPts[tipStart].sx, midPts[tipStart].sy, pTip.sx, pTip.sy);
+                                tg.addColorStop(0, `rgba(${pMid[0]},${pMid[1]},${pMid[2]},0)`);
+                                tg.addColorStop(0.55, `rgba(${pRim[0]},${pRim[1]},${pRim[2]},${(tipGlowAlpha * 0.48).toFixed(2)})`);
+                                tg.addColorStop(1, `rgba(${pRim[0]},${pRim[1]},${pRim[2]},${(tipGlowAlpha * 0.85).toFixed(2)})`);
+                                ctx.fillStyle = tg;
+                                ctx.fill();
+                            }
+                        }
+                    }
+
+                    // 4. Cakram tengah Phyllotaxis (partikel)
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < fl.particles.length; i++) {
+                        const pt = fl.particles[i];
+                        const w = localToWorld(pt.x, pt.y, pt.z, flScaled, headPos, swayRoll);
+                        const pr = project(w.x, w.y, w.z, cosY, sinY, cosP, sinP, fov, cx, cy);
+                        if (!pr) continue;
+                        const a = pt.alpha * clamp(bloom * 1.4, 0, 1) * globalPulse;
+                        ctx.fillStyle = `rgba(${pt.rgb},${a.toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(pr.sx, pr.sy, clamp(pt.size * (pr.scale / 260), 1.0, 3.8), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 5. Sparks melayang
+                if (showSparks) {
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < sparks.length; i++) {
+                        const sp = sparks[i];
+                        sp.y += sp.speedY * dt;
+                        if (sp.y > 1.85) sp.y = -1.75;
+                        const sx = sp.x + Math.sin(elapsedTime * 0.7 + sp.drift) * 0.14;
+                        const sz = sp.z + Math.cos(elapsedTime * 0.6 + sp.drift) * 0.14;
+                        const pr = project(sx, sp.y, sz, cosY, sinY, cosP, sinP, fov, cx, cy);
+                        if (!pr) continue;
+                        const tw = 0.55 + 0.45 * Math.sin(elapsedTime * 2.4 + sp.drift);
+                        ctx.fillStyle = `rgba(${sp.rgb},${(sp.alpha * tw).toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(pr.sx, pr.sy, clamp(sp.size * (pr.scale / 320), 0.9, 3.2), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Partikel kilau lembut di sekitar tulisan atas agar senada dengan bunga
+                    const textY = Math.min(height * 0.14, 118);
+                    const textSpan = Math.min(width * 0.34, 240);
+                    for (let k = 0; k < 14; k++) {
+                        const phase = elapsedTime * 1.1 + k * 0.73;
+                        const tx = cx + Math.sin(phase * 0.8 + k) * textSpan;
+                        const ty = textY + Math.cos(phase * 1.4) * 14;
+                        const ta = (0.22 + 0.35 * Math.sin(phase * 2.1)) * globalPulse;
+                        const rgb = k % 3 === 0 ? '255,214,118' : k % 3 === 1 ? '255,118,162' : '255,220,245';
+                        ctx.fillStyle = `rgba(${rgb},${clamp(ta, 0, 0.75).toFixed(2)})`;
+                        ctx.beginPath();
+                        ctx.arc(tx, ty, 1.3 + (k % 2) * 0.9, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // 6. 2 Kupu-kupu realistis (Monarch & Morpho)
+                ctx.globalCompositeOperation = 'source-over';
+                for (let bi = 0; bi < butterflies.length; bi++) {
+                    const bf = butterflies[bi];
+                    const tAng = elapsedTime * bf.speed + bf.phase;
+                    const bx = Math.cos(tAng) * bf.radiusX + Math.sin(tAng * 2.1) * 0.18;
+                    const bz = Math.sin(tAng) * bf.radiusZ;
+                    const by = bf.baseY + Math.sin(elapsedTime * 1.45 + bf.phase) * 0.24 + Math.cos(tAng * 2.0) * 0.10;
+
+                    const prB = project(bx, by, bz, cosY, sinY, cosP, sinP, fov, cx, cy);
+                    if (!prB) continue;
+
+                    // Kecepatan kepakan sedikit bervariasi (gliding / flapping alami)
+                    const glideMod = 0.72 + 0.28 * Math.sin(elapsedTime * 1.15 + bf.phase * 1.7);
+                    const nx = -Math.sin(tAng) * bf.speed * bf.radiusX;
+                    const nz = Math.cos(tAng) * bf.speed * bf.radiusZ;
+                    const screenAng = Math.atan2(nz, nx) * 0.30;
+                    const flap = Math.sin(elapsedTime * bf.flapSpeed * glideMod + bf.phase);
+                    const wingSpread = 0.22 + 0.78 * Math.abs(flap);
+                    const wingLift = flap * 0.18;
+                    const s = bf.scale * prB.scale;
+
+                    // Bayangan lembut di bawah kupu-kupu saat melayang
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+                    ctx.beginPath();
+                    ctx.ellipse(prB.sx, prB.sy + s * 0.65, s * 0.45, s * 0.14, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.translate(prB.sx, prB.sy);
+                    ctx.rotate(screenAng + Math.sin(elapsedTime * 1.9 + bf.phase) * 0.14);
+
+                    for (let side = -1; side <= 1; side += 2) {
+                        const sx = side * wingSpread;
+
+                        ctx.beginPath();
+                        ctx.moveTo(0, -s * 0.12);
+                        ctx.bezierCurveTo(
+                            sx * s * 0.58, -s * (1.02 + wingLift),
+                            sx * s * 1.32, -s * (0.68 + wingLift * 0.55),
+                            sx * s * 0.96, s * 0.08
+                        );
+                        ctx.quadraticCurveTo(sx * s * 0.45, s * 0.10, 0, s * 0.04);
+                        ctx.closePath();
+
+                        const fg = ctx.createRadialGradient(sx * s * 0.28, -s * 0.28, s * 0.06, sx * s * 0.55, -s * 0.35, s * 1.05);
+                        fg.addColorStop(0, bf.wingInner);
+                        fg.addColorStop(0.68, bf.wingMid);
+                        fg.addColorStop(1, bf.wingBorder);
+                        ctx.fillStyle = fg;
+                        ctx.fill();
+
+                        ctx.strokeStyle = bf.wingBorder;
+                        ctx.lineWidth = clamp(s * 0.085, 1.4, 4.2);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(20, 14, 12, 0.72)';
+                        ctx.lineWidth = clamp(s * 0.025, 0.5, 1.2);
+                        ctx.beginPath();
+                        ctx.moveTo(sx * s * 0.05, -s * 0.08);
+                        ctx.lineTo(sx * s * 0.78, -s * (0.64 + wingLift * 0.5));
+                        ctx.moveTo(sx * s * 0.08, -s * 0.04);
+                        ctx.lineTo(sx * s * 0.92, -s * (0.34 + wingLift * 0.3));
+                        ctx.moveTo(sx * s * 0.08, 0);
+                        ctx.lineTo(sx * s * 0.86, -s * 0.08);
+                        ctx.stroke();
+
+                        ctx.fillStyle = bf.spotColor;
+                        const spotPts = [
+                            [0.72, -0.74 - wingLift * 0.6],
+                            [0.92, -0.56 - wingLift * 0.4],
+                            [0.98, -0.32 - wingLift * 0.2],
+                            [0.90, -0.06]
+                        ];
+                        for (let sp = 0; sp < spotPts.length; sp++) {
+                            ctx.beginPath();
+                            ctx.arc(sx * s * spotPts[sp][0], s * spotPts[sp][1], clamp(s * 0.026, 0.6, 1.6), 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        ctx.beginPath();
+                        ctx.moveTo(0, s * 0.04);
+                        ctx.bezierCurveTo(
+                            sx * s * 0.98, s * 0.08,
+                            sx * s * 0.84, s * 0.78,
+                            sx * s * 0.16, s * 0.62
+                        );
+                        ctx.quadraticCurveTo(sx * s * 0.05, s * 0.34, 0, s * 0.04);
+                        ctx.closePath();
+
+                        const hg = ctx.createRadialGradient(sx * s * 0.22, s * 0.26, s * 0.05, sx * s * 0.42, s * 0.36, s * 0.72);
+                        hg.addColorStop(0, bf.wingInner);
+                        hg.addColorStop(0.72, bf.wingMid);
+                        hg.addColorStop(1, bf.wingBorder);
+                        ctx.fillStyle = hg;
+                        ctx.fill();
+
+                        ctx.strokeStyle = bf.wingBorder;
+                        ctx.lineWidth = clamp(s * 0.075, 1.2, 3.8);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = 'rgba(20, 14, 12, 0.68)';
+                        ctx.lineWidth = clamp(s * 0.022, 0.5, 1.1);
+                        ctx.beginPath();
+                        ctx.moveTo(sx * s * 0.06, s * 0.10);
+                        ctx.lineTo(sx * s * 0.66, s * 0.36);
+                        ctx.moveTo(sx * s * 0.06, s * 0.14);
+                        ctx.lineTo(sx * s * 0.44, s * 0.56);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = bf.bodyColor;
+                    ctx.beginPath();
+                    ctx.ellipse(0, s * 0.24, clamp(s * 0.058, 1.2, 3.6), clamp(s * 0.26, 4.0, 14.0), 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(0, -s * 0.06, clamp(s * 0.075, 1.5, 4.5), clamp(s * 0.13, 2.2, 7.5), 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(0, -s * 0.22, clamp(s * 0.06, 1.2, 3.6), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = bf.bodyColor;
+                    ctx.lineWidth = clamp(s * 0.022, 0.6, 1.3);
+                    for (let side = -1; side <= 1; side += 2) {
+                        const ax = side * s * 0.22;
+                        const ay = -s * 0.52;
+                        ctx.beginPath();
+                        ctx.moveTo(side * s * 0.02, -s * 0.26);
+                        ctx.quadraticCurveTo(side * s * 0.12, -s * 0.42, ax, ay);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(ax, ay, clamp(s * 0.024, 0.6, 1.5), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+
+                ctx.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(render);
+            }
+
+            // =========================================================================
+            // 6. KONTROL UI INTERAKTIF
+            // =========================================================================
+            const flowerBanner = document.getElementById('flowerBanner');
+            const bannerPhrase = 'Hello Mei Mei, this is for you';
+            const bannerLetters = [];
+
+            function buildBannerLetters() {
+                if (!flowerBanner) return;
+                flowerBanner.textContent = '';
+                bannerLetters.length = 0;
+                for (let i = 0; i < bannerPhrase.length; i++) {
+                    const ch = bannerPhrase[i];
+                    const span = document.createElement('span');
+                    span.className = 'banner-letter';
+                    span.textContent = ch === ' ' ? '\u00A0' : ch;
+                    flowerBanner.appendChild(span);
+                    bannerLetters.push(span);
+                }
+            }
+
+            function updateBannerLetters(t) {
+                if (!bannerLetters.length) return;
+                const startDelay = 0.22;
+                const step = 0.055;
+                const settleAfter = 0.98;
+                for (let i = 0; i < bannerLetters.length; i++) {
+                    const el = bannerLetters[i];
+                    const charStart = startDelay + i * step;
+                    const visible = t >= charStart;
+                    el.classList.toggle('is-visible', visible);
+
+                    const settled = visible && (t >= charStart + settleAfter);
+                    el.classList.toggle('is-settled', settled);
+                    if (settled) {
+                        const wave = Math.sin(t * 2.15 - i * 0.34);
+                        const waveY = (wave * 3.2).toFixed(2);
+                        const waveRot = (wave * 1.6).toFixed(2);
+                        const waveScale = (1 + Math.max(0, wave) * 0.032).toFixed(3);
+                        el.style.setProperty('--wave-y', `${waveY}px`);
+                        el.style.setProperty('--wave-rot', `${waveRot}deg`);
+                        el.style.setProperty('--wave-scale', waveScale);
+                    } else {
+                        el.style.removeProperty('--wave-y');
+                        el.style.removeProperty('--wave-rot');
+                        el.style.removeProperty('--wave-scale');
+                    }
+                }
+            }
+
+            buildBannerLetters();
+            updateBannerLetters(0);
+
+            document.getElementById('btnReplay').addEventListener('click', () => {
+                elapsedTime = 0.0;
+                updateBannerLetters(0);
+            });
+
+            const btnGlow = document.getElementById('btnGlow');
+            const glowDot = document.getElementById('glowDot');
+            btnGlow.addEventListener('click', () => {
+                showSparks = !showSparks;
+                glowDot.className = showSparks
+                    ? 'w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]'
+                    : 'w-2 h-2 rounded-full bg-white/30';
+                btnGlow.classList.toggle('opacity-55', !showSparks);
+            });
+
+            const btnAutoCam = document.getElementById('btnAutoCam');
+            const camDot = document.getElementById('camDot');
+            btnAutoCam.addEventListener('click', () => {
+                autoCam = !autoCam;
+                camDot.className = autoCam
+                    ? 'w-2 h-2 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]'
+                    : 'w-2 h-2 rounded-full bg-white/30';
+                btnAutoCam.classList.toggle('opacity-55', !autoCam);
+            });
+
+            const speedSlider = document.getElementById('speedSlider');
+            const speedVal = document.getElementById('speedVal');
+            speedSlider.addEventListener('input', () => {
+                animSpeed = Number(speedSlider.value);
+                speedVal.textContent = animSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+            });
+
+            const btnToggleUI = document.getElementById('btnToggleUI');
+            const controlPanel = document.getElementById('controlPanel');
+            const toggleIcon = document.getElementById('toggleIcon');
+            const toggleText = document.getElementById('toggleText');
+            let uiVisible = true;
+            btnToggleUI.addEventListener('click', () => {
+                uiVisible = !uiVisible;
+                controlPanel.classList.toggle('opacity-0', !uiVisible);
+                controlPanel.classList.toggle('scale-95', !uiVisible);
+                controlPanel.classList.toggle('pointer-events-none', !uiVisible);
+                toggleIcon.textContent = uiVisible ? '▾' : '▴';
+                toggleText.textContent = uiVisible ? 'Sembunyikan' : 'Kontrol';
+            });
+
+            requestAnimationFrame(render);
+        })();
+    </script>
+</body>
+</html>
